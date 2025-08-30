@@ -1,0 +1,14 @@
+@import url("https://fonts.googleapis.com/css2?family=Staatliches&display=swap");
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-staatliches: "Staatliches", sans-serif;
+
+  --color-1: #2c4037;
+  --color-2: #ffffff;
+  --color-3: #66dfb5;
+  --color-4: #9f9f9f;
+  --color-5: #d9e6df;
+}
