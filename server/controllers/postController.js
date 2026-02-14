@@ -1,15 +1,43 @@
-import express from "express";
-import mongoose from "mongoose";
-
-import PostMessage from "../models/postModel.js";
-
-const router = express.Router();
+import { Op } from "sequelize";
+import Post from "../models/postModel.js";
+import Follow from "../models/followModel.js";
 
 export const getPosts = async (req, res) => {
   try {
-    const postMessages = await PostMessage.find();
+    const posts = await Post.findAll({ order: [["createdAt", "DESC"]] });
+    res.status(200).json(posts);
+  } catch (error) {
+    res.status(404).json({ message: error.message });
+  }
+};
 
-    res.status(200).json(postMessages);
+export const getFollowingPosts = async (req, res) => {
+  if (!req.userId) return res.status(401).json({ message: "Unauthenticated" });
+
+  try {
+    const follows = await Follow.findAll({
+      where: { followerId: req.userId },
+    });
+    const followingIds = follows.map((f) => String(f.followingId));
+
+    const posts = await Post.findAll({
+      where: { creator: { [Op.in]: followingIds } },
+      order: [["createdAt", "DESC"]],
+    });
+
+    res.status(200).json(posts);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const getMyPosts = async (req, res) => {
+  try {
+    const posts = await Post.findAll({
+      where: { creator: String(req.userId) },
+      order: [["createdAt", "DESC"]],
+    });
+    res.status(200).json(posts);
   } catch (error) {
     res.status(404).json({ message: error.message });
   }
@@ -19,8 +47,8 @@ export const getPost = async (req, res) => {
   const { id } = req.params;
 
   try {
-    const post = await PostMessage.findById(id);
-
+    const post = await Post.findByPk(id);
+    if (!post) return res.status(404).json({ message: "Post not found" });
     res.status(200).json(post);
   } catch (error) {
     res.status(404).json({ message: error.message });
@@ -28,48 +56,55 @@ export const getPost = async (req, res) => {
 };
 
 export const createPost = async (req, res) => {
-  const { title, message, selectedFile, creator, tags } = req.body;
-
-  const newPostMessage = new PostMessage({
-    title,
-    message,
-    selectedFile,
-    creator,
-    tags,
-  });
+  const { title, message, mountain, hikingDate, selectedFile, tags } = req.body;
 
   try {
-    await newPostMessage.save();
+    const newPost = await Post.create({
+      title,
+      message,
+      mountain,
+      hikingDate: hikingDate || null,
+      selectedFile,
+      creator: String(req.userId),
+      creatorName: req.userName || "Unknown",
+      creatorPicture: req.userPicture || null,
+      tags,
+    });
 
-    res.status(201).json(newPostMessage);
+    res.status(201).json(newPost);
   } catch (error) {
+    console.error("Create post error:", error);
     res.status(409).json({ message: error.message });
   }
 };
 
 export const updatePost = async (req, res) => {
   const { id } = req.params;
-  const { title, message, creator, selectedFile, tags } = req.body;
+  const { title, message, mountain, hikingDate, selectedFile, tags } = req.body;
 
-  if (!mongoose.Types.ObjectId.isValid(id))
-    return res.status(404).send(`No post with id: ${id}`);
+  try {
+    const post = await Post.findByPk(id);
+    if (!post) return res.status(404).send(`No post with id: ${id}`);
 
-  const updatedPost = { creator, title, message, tags, selectedFile, _id: id };
-
-  await PostMessage.findByIdAndUpdate(id, updatedPost, { new: true });
-
-  res.json(updatedPost);
+    await post.update({ title, message, mountain, hikingDate: hikingDate || null, selectedFile, tags });
+    res.json(post);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };
 
 export const deletePost = async (req, res) => {
   const { id } = req.params;
 
-  if (!mongoose.Types.ObjectId.isValid(id))
-    return res.status(404).send(`No post with id: ${id}`);
+  try {
+    const post = await Post.findByPk(id);
+    if (!post) return res.status(404).send(`No post with id: ${id}`);
 
-  await PostMessage.findByIdAndRemove(id);
-
-  res.json({ message: "Post deleted successfully." });
+    await post.destroy();
+    res.json({ message: "Post deleted successfully." });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };
 
 export const likePost = async (req, res) => {
@@ -77,24 +112,22 @@ export const likePost = async (req, res) => {
 
   if (!req.userId) return res.json({ message: "Unauthenticated" });
 
-  if (!mongoose.Types.ObjectId.isValid(id))
-    return res.status(404).send(`No post with id: ${id}`);
+  try {
+    const post = await Post.findByPk(id);
+    if (!post) return res.status(404).send(`No post with id: ${id}`);
 
-  const post = await PostMessage.findById(id);
+    const likes = [...(post.likes || [])];
+    const index = likes.findIndex((uid) => uid === String(req.userId));
 
-  const index = post.likes.findIndex((id) => id === String(req.userId));
+    if (index === -1) {
+      likes.push(String(req.userId));
+    } else {
+      likes.splice(index, 1);
+    }
 
-  if (index === -1) {
-    post.likes.push(req.userId);
-  } else {
-    post.likes = post.likes.filter((id) => id !== String(req.userId));
+    await post.update({ likes });
+    res.json(post);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
-
-  const updatedPost = await PostMessage.findByIdAndUpdate(id, post, {
-    new: true,
-  });
-
-  res.json(updatedPost);
 };
-
-export default router;

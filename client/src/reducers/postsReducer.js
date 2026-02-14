@@ -1,28 +1,72 @@
 import {
   FETCH_ALL,
+  FETCH_FOLLOWING,
+  FETCH_MINE,
   CREATE,
   UPDATE,
   DELETE,
   LIKE,
+  FOLLOW,
+  SET_FOLLOWING_LIST,
 } from "../constants/actionTypes.js";
 
-export default (posts = [], action) => {
+const initialState = {
+  posts: [],
+  followingPosts: [],
+  myPosts: [],
+  followingList: [],
+};
+
+export default (state = initialState, action) => {
   switch (action.type) {
     case FETCH_ALL:
-      return action.payload;
+      return { ...state, posts: action.payload };
+    case FETCH_FOLLOWING:
+      return { ...state, followingPosts: action.payload };
+    case FETCH_MINE:
+      return { ...state, myPosts: action.payload };
+    case SET_FOLLOWING_LIST:
+      return { ...state, followingList: action.payload };
+    case FOLLOW:
+      return {
+        ...state,
+        followingList: action.payload.followed
+          ? [...state.followingList, action.payload.followingId]
+          : state.followingList.filter((id) => id !== action.payload.followingId),
+      };
     case LIKE:
-      return posts.map((post) =>
-        post._id === action.payload._id ? action.payload : post
-      );
+      return {
+        ...state,
+        posts: state.posts.map((post) =>
+          post.id === action.payload.id ? action.payload : post
+        ),
+        followingPosts: state.followingPosts.map((post) =>
+          post.id === action.payload.id ? action.payload : post
+        ),
+      };
     case CREATE:
-      return [...posts, action.payload];
+      return {
+        ...state,
+        posts: [action.payload, ...state.posts],
+        myPosts: [action.payload, ...state.myPosts],
+      };
     case UPDATE:
-      return posts.map((post) =>
-        post._id === action.payload._id ? action.payload : post
-      );
+      return {
+        ...state,
+        posts: state.posts.map((post) =>
+          post.id === action.payload.id ? action.payload : post
+        ),
+        myPosts: state.myPosts.map((post) =>
+          post.id === action.payload.id ? action.payload : post
+        ),
+      };
     case DELETE:
-      return posts.filter((post) => post._id !== action.payload);
+      return {
+        ...state,
+        posts: state.posts.filter((post) => post.id !== action.payload),
+        myPosts: state.myPosts.filter((post) => post.id !== action.payload),
+      };
     default:
-      return posts;
+      return state;
   }
 };

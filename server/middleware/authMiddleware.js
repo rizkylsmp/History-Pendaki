@@ -9,17 +9,20 @@ const auth = async (req, res, next) => {
 
     if (token && isCustomAuth) {
       decodedData = jwt.verify(token, "test");
-
       req.userId = decodedData?.id;
+      req.userName = decodedData?.name || "Unknown";
+      req.userPicture = decodedData?.picture || null;
     } else {
       decodedData = jwt.decode(token);
-
       req.userId = decodedData?.sub;
+      req.userName = decodedData?.name || "Unknown";
+      req.userPicture = decodedData?.picture || null;
     }
 
     next();
   } catch (error) {
     console.log("Middleware Error: ", error);
+    res.status(401).json({ message: "Unauthenticated" });
   }
 };
 

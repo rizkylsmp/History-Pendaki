@@ -1,7 +1,7 @@
 import Layout from "../components/Layout";
 import Auth from "../components/Auth";
 
-const HomePage = () => {
+const AuthPage = () => {
   return (
     <Layout>
       <Auth />
@@ -9,4 +9,4 @@ const HomePage = () => {
   );
 };
 
-export default HomePage;
+export default AuthPage;

@@ -25,8 +25,6 @@ const Auth = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log(formData);
-
     if (isSignUp) {
       dispatch(signup(formData, navigate));
     } else {
@@ -35,14 +33,13 @@ const Auth = () => {
   };
 
   const handleSwitch = () => {
-    setIsSignUp((prevIsSignUp) => !prevIsSignUp);
+    setIsSignUp((prev) => !prev);
   };
 
   const handleGoogleSuccess = async (res) => {
     const decoded = jwtDecode(res.credential);
     const result = decoded;
     const token = res?.credential;
-    console.log(result, token);
 
     try {
       dispatch({ type: "AUTH", data: { result, token } });
@@ -57,32 +54,59 @@ const Auth = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-1">
-      <div className="w-full max-w-md p-8 space-y-6 bg-5 rounded-lg shadow-lg">
-        <h2 className="text-3xl font-bold text-center text-gray-800">
-          {isSignUp ? "Create Account" : "Welcome Back"}
-        </h2>
-        <p className="text-sm text-center text-gray-500">
-          {isSignUp ? "Sign Up your account" : "Sign In to access your account"}
-        </p>
-        <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
-          <div>
-            {isSignUp ? (
+    <div className="min-h-[calc(100vh-140px)] flex items-center justify-center px-4 py-12 bg-gradient-to-br from-1 via-6 to-1">
+      {/* Decorative elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-20 left-10 w-32 h-32 bg-3/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-10 w-48 h-48 bg-8/5 rounded-full blur-3xl" />
+      </div>
+
+      <div className="w-full max-w-md relative">
+        {/* Card */}
+        <div className="bg-2 rounded-2xl shadow-2xl p-8 md:p-10">
+          {/* Header */}
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 bg-gradient-to-br from-3 to-8 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+              <svg
+                className="w-8 h-8 text-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                />
+              </svg>
+            </div>
+            <h2 className="text-3xl font-bold text-1">
+              {isSignUp ? "Buat Akun" : "Selamat Datang"}
+            </h2>
+            <p className="text-9 text-sm mt-2">
+              {isSignUp
+                ? "Daftar untuk mulai mencatat pendakianmu"
+                : "Masuk ke akun pendaki kamu"}
+            </p>
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit}>
+            {isSignUp && (
               <Input
                 name="name"
                 title="Nama"
                 type="text"
-                placeholder="Kirigaya Kazuto"
+                placeholder="Nama lengkap"
                 handleChange={handleChange}
               />
-            ) : (
-              ""
             )}
             <Input
               name="email"
-              title="E-mail"
+              title="Email"
               type="email"
-              placeholder="you@example"
+              placeholder="email@example.com"
               handleChange={handleChange}
             />
             <Input
@@ -92,54 +116,68 @@ const Auth = () => {
               placeholder="••••••••"
               handleChange={handleChange}
             />
-            {isSignUp ? (
+            {isSignUp && (
               <Input
                 name="confirmPassword"
-                title="Cofirmation Password"
+                title="Konfirmasi Password"
                 type="password"
                 placeholder="••••••••"
                 handleChange={handleChange}
               />
-            ) : (
-              ""
             )}
-          </div>
-          <div className="flex items-center justify-between">
-            <label className="flex items-center">
-              <input
-                type="checkbox"
-                className="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
-              />
-              <span className="ml-2 text-sm text-gray-600">Remember me</span>
-            </label>
-            <a href="#" className="text-sm text-indigo-600 hover:underline">
-              Forgot password?
-            </a>
-          </div>
-          <button
-            type="submit"
-            className="w-full px-4 py-2 text-white bg-3 rounded hover:ring-3 focus:ring-3 focus:ring-opacity-50"
-          >
-            {isSignUp ? "Sign Up" : "Sign In"}
-          </button>
-        </form>
 
-        {/* GOOGLE AUTH */}
-        <GoogleLogin
-          onSuccess={handleGoogleSuccess}
-          onError={handleGoogleError}
-        />
+            {!isSignUp && (
+              <div className="flex items-center justify-between mb-6">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4 rounded border-5 text-3 focus:ring-3"
+                  />
+                  <span className="text-sm text-9">Ingat saya</span>
+                </label>
+                <a href="#" className="text-sm text-6 hover:text-3 transition-colors">
+                  Lupa password?
+                </a>
+              </div>
+            )}
 
-        {/* SWITCH MODE */}
-        <p className="text-sm text-center text-gray-600">
-          {isSignUp ? "Have an account? " : `Don't have an account? `}
-          <button
-            onClick={handleSwitch}
-            className="text-indigo-600 hover:underline"
-          >
-            {isSignUp ? "Sign in" : "Sign up"}
-          </button>
-        </p>
+            <button
+              type="submit"
+              className="w-full py-3 bg-gradient-to-r from-3 to-8 text-1 font-bold rounded-xl hover:shadow-lg hover:shadow-3/30 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
+            >
+              {isSignUp ? "Daftar" : "Masuk"}
+            </button>
+          </form>
+
+          {/* Divider */}
+          <div className="flex items-center gap-3 my-6">
+            <div className="flex-1 h-px bg-5" />
+            <span className="text-xs text-9 uppercase tracking-wider">atau</span>
+            <div className="flex-1 h-px bg-5" />
+          </div>
+
+          {/* Google Auth */}
+          <div className="flex justify-center">
+            <GoogleLogin
+              onSuccess={handleGoogleSuccess}
+              onError={handleGoogleError}
+              shape="rectangular"
+              size="large"
+              width="100%"
+            />
+          </div>
+
+          {/* Switch Mode */}
+          <p className="text-sm text-center text-9 mt-6">
+            {isSignUp ? "Sudah punya akun? " : "Belum punya akun? "}
+            <button
+              onClick={handleSwitch}
+              className="text-6 font-semibold hover:text-3 transition-colors cursor-pointer"
+            >
+              {isSignUp ? "Masuk" : "Daftar"}
+            </button>
+          </p>
+        </div>
       </div>
     </div>
   );

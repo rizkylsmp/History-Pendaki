@@ -1,21 +1,52 @@
-import mongoose from "mongoose";
+import { DataTypes } from "sequelize";
+import sequelize from "../config/database.js";
 
-const postSchema = mongoose.Schema({
-  title: String,
-  message: String,
-  creator: String,
-  tags: [String],
-  selectedFile: String,
-  likes: {
-    type: Number,
-    default: 0,
+const Post = sequelize.define("Post", {
+  id: {
+    type: DataTypes.INTEGER,
+    autoIncrement: true,
+    primaryKey: true,
   },
-  createdAt: {
-    type: Date,
-    default: new Date(),
+  title: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  message: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
+  mountain: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  hikingDate: {
+    type: DataTypes.DATEONLY,
+    allowNull: true,
+  },
+  creator: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  creatorName: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  creatorPicture: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
+  tags: {
+    type: DataTypes.JSON,
+    defaultValue: [],
+  },
+  selectedFile: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
+  likes: {
+    type: DataTypes.JSON,
+    defaultValue: [],
   },
 });
 
-var PostMessage = mongoose.model("Post", postSchema);
-
-export default PostMessage;
+export default Post;

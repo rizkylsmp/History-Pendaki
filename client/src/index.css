@@ -1,14 +1,45 @@
-@import url("https://fonts.googleapis.com/css2?family=Staatliches&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Staatliches&family=Inter:wght@300;400;500;600;700&display=swap");
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-staatliches: "Staatliches", sans-serif;
+  --font-inter: "Inter", sans-serif;
 
-  --color-1: #2c4037;
+  --color-1: #1a2f23;
   --color-2: #ffffff;
-  --color-3: #66dfb5;
-  --color-4: #9f9f9f;
-  --color-5: #d9e6df;
+  --color-3: #4ade80;
+  --color-4: #f1f5f3;
+  --color-5: #e2efe8;
+  --color-6: #2d5a3f;
+  --color-7: #0f1f16;
+  --color-8: #34d399;
+  --color-9: #6b7280;
+  --color-10: #f97316;
 }
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Inter", sans-serif;
+  background-color: #f1f5f3;
+  color: #1a2f23;
+  margin: 0;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e2efe8;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4ade80;
+  border-radius: 4px;
+}
+
