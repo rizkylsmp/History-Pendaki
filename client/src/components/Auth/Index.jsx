@@ -4,6 +4,7 @@ import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 import { signin, signup } from "../../api/authAPI";
+import { googleLogin } from "../../api/postApi";
 import { jwtDecode } from "jwt-decode";
 
 const initialState = {
@@ -38,11 +39,17 @@ const Auth = () => {
 
   const handleGoogleSuccess = async (res) => {
     const decoded = jwtDecode(res.credential);
-    const result = decoded;
-    const token = res?.credential;
 
     try {
-      dispatch({ type: "AUTH", data: { result, token } });
+      // Send to server to create/link account in DB
+      const { data } = await googleLogin({
+        email: decoded.email,
+        name: decoded.name,
+        googleId: decoded.sub,
+        picture: decoded.picture,
+      });
+
+      dispatch({ type: "AUTH", data });
       navigate("/");
     } catch (error) {
       console.error("Google Login Error: ", error);
@@ -135,7 +142,10 @@ const Auth = () => {
                   />
                   <span className="text-sm text-9">Ingat saya</span>
                 </label>
-                <a href="#" className="text-sm text-6 hover:text-3 transition-colors">
+                <a
+                  href="#"
+                  className="text-sm text-6 hover:text-3 transition-colors"
+                >
                   Lupa password?
                 </a>
               </div>
@@ -152,7 +162,9 @@ const Auth = () => {
           {/* Divider */}
           <div className="flex items-center gap-3 my-6">
             <div className="flex-1 h-px bg-5" />
-            <span className="text-xs text-9 uppercase tracking-wider">atau</span>
+            <span className="text-xs text-9 uppercase tracking-wider">
+              atau
+            </span>
             <div className="flex-1 h-px bg-5" />
           </div>
 

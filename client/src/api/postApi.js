@@ -14,6 +14,7 @@ api.interceptors.request.use((req) => {
 
 export const signIn = (formData) => api.post("/users/signin", formData);
 export const signUp = (formData) => api.post("/users/signup", formData);
+export const googleLogin = (data) => api.post("/users/google", data);
 
 export const fetchPosts = () => api.get("/posts");
 export const fetchFollowingPosts = () => api.get("/posts/following");
@@ -26,3 +27,9 @@ export const likePost = (id) => api.patch(`/posts/${id}/likePost`);
 
 export const followUser = (id) => api.patch(`/users/${id}/follow`);
 export const getFollowing = () => api.get("/users/following");
+
+export const verifyEmail = (token) => api.get(`/users/verify/${token}`);
+export const resendVerification = () => api.post("/users/resend-verification");
+export const getVerificationStatus = () =>
+  api.get("/users/verification-status");
+export const getLinkedAccounts = () => api.get("/users/linked-accounts");
